@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { LayoutDashboard, CalendarClock, Plug, CreditCard, Users, ScrollText, Building2 } from "lucide-react";
+import { LayoutDashboard, CalendarClock, Plug, CreditCard, Users, ScrollText, Building2, Mail } from "lucide-react";
 
 const ITEMS = [
   { href: "/app", label: "Portfolio", icon: LayoutDashboard, exact: true },
   { href: "/app/obligations", label: "Deadlines", icon: CalendarClock },
   { href: "/app/connections", label: "Connections", icon: Plug },
   { href: "/app/settings/team", label: "Team", icon: Users },
+  { href: "/app/settings/notifications", label: "Email", icon: Mail },
   { href: "/app/settings/billing", label: "Billing", icon: CreditCard },
   { href: "/app/audit", label: "Audit log", icon: ScrollText },
 ];

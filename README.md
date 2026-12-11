@@ -8,6 +8,7 @@ One morning view of every company you own. A multi-tenant SaaS for founders, hol
 - **Connections:** read-only links to **Stripe** (MRR, active subscriptions, cancellations, 30-day net volume, balance) and to **your own Supabase apps** through a small snapshot contract (any metrics plus deadlines).
 - **Deadlines:** filings, investor and grant reports, and renewals, entered by hand or synced from your apps, with owners.
 - **AI briefing:** a daily summary written by Claude from the synced data only. Every item cites its source, and you can ask follow-up questions. It advises and never executes anything.
+- **Weekly email:** every Monday, the briefing, each business's numbers with the week's changes, and the deadlines, sent through Resend. Admins get it by default and members can opt in under **Email**.
 - **SaaS plumbing:** Clerk Organizations as tenants, admin/member roles, a 14-day trial, Stripe Checkout and Customer Portal, plan entity limits, and an audit log.
 
 Entities stay separate: every record carries `workspace_id` and `entity_id`, and the app does not merge ledgers.
@@ -25,9 +26,18 @@ Next.js 15 (App Router, server actions) · TypeScript · Tailwind · Clerk (Core
    - `CREDENTIALS_ENCRYPTION_KEY`: run `openssl rand -base64 32`. Keep it safe; rotating it breaks the stored connection secrets.
    - **Stripe (platform billing):** create three recurring prices (Starter, Professional, Executive) and paste their IDs. Add a webhook to `https://YOUR_DOMAIN/api/stripe/webhook` for `checkout.session.completed` and `customer.subscription.created|updated|deleted`. Enable the Customer Portal.
    - `ANTHROPIC_API_KEY` and, optionally, `ANTHROPIC_MODEL` (defaults to `claude-sonnet-5-5`).
-   - `CRON_SECRET`: any long random string. Vercel sends it to `/api/cron/sync` daily at 10:00 UTC (see `vercel.json`).
+   - `RESEND_API_KEY` and `MAIL_FROM` for the weekly email. The sender must be on a domain verified in Resend.
+   - `CRON_SECRET`: any long random string. Vercel sends it to `/api/cron/sync` daily at 10:00 UTC (see `vercel.json`). On Mondays the same job sends the weekly email.
 3. **Database:** `npm run db:migrate`. This creates the tables and enables row-level security with no policies, so Supabase's public REST API can't reach them. The app connects as the database owner.
 4. **Run:** `npm run dev`, then sign up, create a workspace and add a business.
+
+## Deploying
+
+See [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Connecting FundOS
+
+`docs/connectors/fundos.sql` is a ready-made snapshot function for VCG FundOS. It reports target, committed and funded capital, unfunded commitments, distributions, open capital calls, subscriptions awaiting review and the pipeline. It also sends deadlines: Form D and state notices, open capital calls, and accreditation renewals. Run it in the FundOS SQL editor, then follow the steps at the top of the file.
 
 ## Connecting your own Supabase apps
 
@@ -69,7 +79,6 @@ docs/supabase-app-contract.sql
 ## Roadmap
 
 - QuickBooks and Plaid connectors for real bank cash
-- Weekly and monthly reports by email
 - Cross-entity comparisons and cash-flow forecasting
 - Approval workflows for selected actions
 - Mobile layout for briefings and approvals

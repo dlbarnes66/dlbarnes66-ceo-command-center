@@ -13,6 +13,7 @@ import { syncConnection, syncWorkspace } from "@/lib/sync";
 import { generateBriefing, askPortfolio } from "@/lib/ai";
 import { PLANS, SELF_SERVE_PLANS, priceIdFor } from "@/lib/plans";
 import { ensureCustomer, platformStripe } from "@/lib/billing";
+import { sendWeeklyReport } from "@/lib/weekly-report";
 
 export type ActionState = { error?: string; ok?: string; answer?: string } | undefined;
 
@@ -291,4 +292,33 @@ export async function openBillingPortal() {
     return_url: `${appUrl}/app/settings/billing`,
   });
   redirect(session.url);
+}
+
+/* ---------------- Notifications ---------------- */
+
+export async function setWeeklyReport(form: FormData) {
+  const ctx = await getTenant();
+  const on = form.get("weeklyReport") === "on";
+  await db
+    .insert(schema.emailPreferences)
+    .values({ workspaceId: ctx.workspace.id, clerkUserId: ctx.userId, weeklyReport: on })
+    .onConflictDoUpdate({
+      target: [schema.emailPreferences.workspaceId, schema.emailPreferences.clerkUserId],
+      set: { weeklyReport: on, updatedAt: new Date() },
+    });
+  await audit(ctx, on ? "report.subscribed" : "report.unsubscribed");
+  revalidatePath("/app/settings/notifications");
+}
+
+export async function sendTestReport(_: ActionState): Promise<ActionState> {
+  try {
+    const ctx = await getTenant();
+    const user = await currentUser();
+    const email = user?.primaryEmailAddress?.emailAddress;
+    if (!email) throw new Error("Your account doesn't have an email address.");
+    await sendWeeklyReport(ctx.workspace, { userId: ctx.userId, email, name: user?.firstName ?? "" });
+    return { ok: `Sent to ${email}. Check your inbox.` };
+  } catch (e) {
+    return fail(e);
+  }
 }

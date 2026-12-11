@@ -5,6 +5,7 @@ export function formatValue(value: number, unit: string): string {
         style: "currency",
         currency: "USD",
         notation: Math.abs(value) >= 100_000 ? "compact" : "standard",
+        minimumFractionDigits: 0,
         maximumFractionDigits: Math.abs(value) >= 100_000 ? 2 : 0,
       }).format(value);
     case "percent":

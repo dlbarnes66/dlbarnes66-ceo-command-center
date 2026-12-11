@@ -1,6 +1,7 @@
 import {
   pgTable,
   smallint,
+  boolean,
   uuid,
   text,
   timestamp,
@@ -168,6 +169,19 @@ export const auditLog = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("audit_workspace_idx").on(t.workspaceId, t.createdAt)],
+);
+
+/** Per-user email settings inside a workspace. Missing row = role default. */
+export const emailPreferences = pgTable(
+  "email_preferences",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+    clerkUserId: text("clerk_user_id").notNull(),
+    weeklyReport: boolean("weekly_report").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("email_prefs_workspace_user_uq").on(t.workspaceId, t.clerkUserId)],
 );
 
 export type Workspace = typeof workspaces.$inferSelect;
