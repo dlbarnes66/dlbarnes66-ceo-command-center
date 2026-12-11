@@ -20,7 +20,7 @@ export async function syncConnection(connectionId: string, workspaceId: string) 
     await db.transaction(async (tx) => {
       if (result.metrics.length) {
         await tx.insert(schema.metricSnapshots).values(
-          result.metrics.map((m) => ({
+          result.metrics.map((m, i) => ({
             workspaceId: conn.workspaceId,
             entityId: conn.entityId,
             connectionId: conn.id,
@@ -29,6 +29,7 @@ export async function syncConnection(connectionId: string, workspaceId: string) 
             value: String(m.value),
             unit: m.unit,
             source,
+            sortOrder: i,
             capturedAt,
           })),
         );

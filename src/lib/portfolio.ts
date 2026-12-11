@@ -12,6 +12,7 @@ export type MetricView = {
   source: string;
   capturedAt: Date;
   derived?: boolean;
+  sortOrder: number;
 };
 
 export type EntityView = {
@@ -54,6 +55,7 @@ function latestMetrics(rows: schema.MetricSnapshot[]): MetricView[] {
       previous: prev ? Number(prev.value) : undefined,
       source: latest.source,
       capturedAt: latest.capturedAt,
+      sortOrder: latest.sortOrder,
     });
   }
 
@@ -68,13 +70,14 @@ function latestMetrics(rows: schema.MetricSnapshot[]): MetricView[] {
       source: `Derived from ${cash.source}`,
       capturedAt: cash.capturedAt,
       derived: true,
+      sortOrder: -1,
     });
   }
   const order = Object.values(STANDARD_KEYS) as string[];
   return out.sort((a, b) => {
     const ia = order.indexOf(a.key);
     const ib = order.indexOf(b.key);
-    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.label.localeCompare(b.label);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.sortOrder - b.sortOrder || a.label.localeCompare(b.label);
   });
 }
 

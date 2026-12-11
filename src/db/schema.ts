@@ -1,5 +1,6 @@
 import {
   pgTable,
+  smallint,
   uuid,
   text,
   timestamp,
@@ -99,6 +100,8 @@ export const metricSnapshots = pgTable(
     value: numeric("value", { precision: 20, scale: 4 }).notNull(),
     unit: unitEnum("unit").notNull(),
     source: text("source").notNull(),
+    /** Position the source app listed this metric in; keeps its ordering. */
+    sortOrder: smallint("sort_order").notNull().default(0),
     capturedAt: timestamp("captured_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

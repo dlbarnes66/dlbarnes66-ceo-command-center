@@ -15,6 +15,13 @@
       "when": 1795406378362,
       "tag": "0001_lock_down_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797007794321,
+      "tag": "0002_metric_sort_order",
+      "breakpoints": true
     }
   ]
 }
