@@ -1,9 +1,10 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
-import { CreateOrganization, OrganizationList } from "@clerk/nextjs";
+import { TaskChooseOrganization } from "@clerk/nextjs";
 
 export default async function Onboarding() {
-  const { orgId } = await auth();
+  const { userId, orgId } = await auth({ treatPendingAsSignedOut: false });
+  if (!userId) redirect("/sign-in");
   if (orgId) redirect("/app");
 
   return (
@@ -11,21 +12,11 @@ export default async function Onboarding() {
       <div className="text-center">
         <h1 className="h1">Set up your workspace</h1>
         <p className="muted mt-2 max-w-lg">
-          A workspace holds your whole portfolio, like your holding company or family office. You&apos;ll add each
-          business inside it next. Invite your team from settings later.
+          A workspace holds your whole portfolio, like your holding company or family office. Choose one you belong
+          to, or create a new one. You&apos;ll add each business inside it next.
         </p>
       </div>
-      <OrganizationList
-        hidePersonal
-        afterSelectOrganizationUrl="/app"
-        afterCreateOrganizationUrl="/app"
-      />
-      <details className="text-sm text-ink-soft">
-        <summary className="cursor-pointer">Create a new workspace instead</summary>
-        <div className="mt-4">
-          <CreateOrganization afterCreateOrganizationUrl="/app" skipInvitationScreen />
-        </div>
-      </details>
+      <TaskChooseOrganization redirectUrlComplete="/app" />
     </main>
   );
 }

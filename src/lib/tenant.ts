@@ -20,7 +20,7 @@ const TRIAL_DAYS = 14;
  * scoped by ctx.workspace.id — this is the tenant boundary.
  */
 export async function getTenant(opts: { requireAccess?: boolean } = {}): Promise<TenantContext> {
-  const { userId, orgId, orgRole } = await auth();
+  const { userId, orgId, orgRole } = await auth({ treatPendingAsSignedOut: false });
   if (!userId) redirect("/sign-in");
   if (!orgId) redirect("/onboarding");
 

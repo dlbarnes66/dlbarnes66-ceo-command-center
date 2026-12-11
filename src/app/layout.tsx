@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider afterSignOutUrl="/">
+    <ClerkProvider afterSignOutUrl="/" taskUrls={{ "choose-organization": "/onboarding" }}>
       <html lang="en">
         <body>{children}</body>
       </html>
